@@ -1,0 +1,30 @@
+def on_boss_defeated(self, player, game):
+        self.bosses_defeated += 1
+        self.boss_door_spawned = False
+        
+        bonus_dmg = getattr(config, 'DAMAGE_BUFF_AMOUNT', 3)
+        player.tambah_buff(bonus_dmg)
+
+        if self.bosses_defeated >= 3:
+            game.change_state("tamat")
+def trigger_boss_dialog(self, game):
+        if self.boss_door_spawned and not self.dialog_active:
+            self.dialog_active = True
+            self.selected_option = 0
+            game.change_state("dialog")
+
+    def handle_dialog_input(self, event, game, world):
+        if not self.dialog_active:
+            return
+
+        if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_LEFT, pygame.K_a, pygame.K_RIGHT, pygame.K_d):
+                self.selected_option = 1 - self.selected_option
+            
+            elif event.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_j):
+                self.dialog_active = False
+                if self.selected_option == 0:
+                    game.change_state("bermain")
+                    world.enter_boss_room()
+                else:
+                    game.change_state("bermain")
