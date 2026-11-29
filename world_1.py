@@ -22,6 +22,127 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 # DATA AREA MAP dengan koordinat piksel asli map, 2208 x 1344
 # Area lantai yang boleh dilewati (ruangan + lorong)
+
+
+
+# KELAS KARAKTER HAL JORDAN
+class Karakter:
+
+    def __init__(self, kemampuan):
+
+        # IDENTITAS KARAKTER
+        self.nama = "Hal Jordan"
+        self.health = 100
+        self.kecepatan = 5
+        self.kemampuan = kemampuan
+
+        # POSISI KARAKTER
+        self.x = 150
+        self.y = 150
+
+        # MEMUAT GAMBAR KARAKTER
+        image_path = os.path.join(BASE_DIR, "Hal Jordan 1.png")
+        self.image = pygame.image.load(image_path).convert_alpha()
+
+        # MENGATUR UKURAN GAMBAR
+        self.image = pygame.transform.scale(self.image, (48, 48))
+
+        # ARAH KARAKTER
+        self.facing_right = True
+
+    # MEMBACA SPRITE SHEET
+    def load_frames(self, filename):
+
+        path = os.path.join(BASE_DIR, filename)
+        sheet = pygame.image.load(path).convert_alpha()
+
+        frames = []
+
+        for x in range(sheet.get_width() // self.frame_width):
+
+            frame = sheet.subsurface((
+                x * self.frame_width,
+                0,
+                self.frame_width,
+                self.frame_height
+            )).copy()
+
+            frames.append(frame)
+
+        return frames
+
+    # MEMPERBARUI ANIMASI
+    def update_animation(self):
+
+        current_time = pygame.time.get_ticks()
+
+        if current_time - self.last_update >= self.animation_speed:
+
+            self.last_update = current_time
+
+            self.frame_index += 1
+
+            if self.frame_index >= len(self.animasi[self.status]):
+                self.frame_index = 0
+
+            self.image = self.animasi[self.status][self.frame_index]
+
+    # MENGGAMBAR KARAKTER
+    def draw(self, surface):
+
+        image = self.image
+
+        # Membalik gambar jika menghadap kiri
+        if not self.facing_right:
+            image = pygame.transform.flip(image, True, False)
+
+        surface.blit(image, (self.x, self.y))
+
+    # SERANGAN DASAR
+    def attack(self):
+
+        print(f"{self.nama} menyerang menggunakan energi Green Lantern!")
+
+    # SKILL KHUSUS
+    def energy_blast(self):
+
+        print(f"{self.nama} menggunakan Energy Blast!")
+
+    
+
+
+# FUNGSI MOBILITAS KARAKTER
+
+# FUNGSI MOBILITAS KARAKTER
+def mobilitas(karakter):
+
+    keys = pygame.key.get_pressed()
+
+    bergerak = False
+
+    # GERAK KE KIRI
+    if keys[K_a] or keys[K_LEFT]:
+        karakter.x -= karakter.kecepatan
+        karakter.facing_right = False
+        bergerak = True
+
+    # GERAK KE KANAN
+    if keys[K_d] or keys[K_RIGHT]:
+        karakter.x += karakter.kecepatan
+        karakter.facing_right = True
+        bergerak = True
+
+    # GERAK KE ATAS
+    if keys[K_w] or keys[K_UP]:
+        karakter.y -= karakter.kecepatan
+        bergerak = True
+
+    # GERAK KE BAWAH
+    if keys[K_s] or keys[K_DOWN]:
+        karakter.y += karakter.kecepatan
+        bergerak = True
+
+
 class DataArea:
     WALKABLE_AREAS = [
         pygame.Rect(95, 98, 435, 430),
@@ -187,6 +308,7 @@ class Kamera:
 class Permainan:
 
     def __init__(self):
+        self.player = Karakter("Green Lantern Energy")
         self.dungeon = PetaDungeon("dungeon_map.png")
         self.running = True
 
@@ -211,10 +333,30 @@ class Permainan:
                     if event.key in (K_1, K_2, K_3, K_4):
                         self.ruangan = event.key - K_0
 
-            self.dungeon.gambar(self.world)
+            
+# MEMPERBARUI GERAKAN KARAKTER
+                mobilitas(self.player)
 
-            self.camera.perbarui(self.ruangan)
-            view = self.camera.ambil_rect()
+                # MEMPERBARUI FRAME ANIMASI
+              
+                # MENGGAMBAR DUNGEON
+                # MEMPERBARUI GERAKAN KARAKTER
+                mobilitas(self.player)
+
+                # MEMPERBARUI ANIMASI KARAKTER
+               
+
+                # MENGGAMBAR DUNGEON
+                self.dungeon.gambar(self.world)
+
+                # MENGGAMBAR KARAKTER DI ATAS MAP
+                self.player.draw(self.world)
+
+                # MEMPERBARUI KAMERA
+                self.camera.perbarui(self.ruangan)
+                view = self.camera.ambil_rect()
+
+                view = self.camera.ambil_rect()
 
             bagian = self.world.subsurface(view)
             screen.fill((0, 0, 0))
@@ -228,7 +370,7 @@ class Permainan:
 
         pygame.quit()
         sys.exit()
-
+print('dimasukin')
 
 if __name__ == "__main__":
     import traceback
