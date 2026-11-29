@@ -189,13 +189,9 @@ class Permainan:
     def __init__(self):
         self.dungeon = PetaDungeon("dungeon_map.png")
         self.running = True
-        self.debug = False
 
         self.world = pygame.Surface((self.dungeon.width, self.dungeon.height))
-        self.full_rect = pygame.Rect(0, 0, self.dungeon.width, self.dungeon.height)
 
-        self.mode_ruangan = True
-        self.penuh_layar = False
         self.ruangan = 1
         self.camera = Kamera(self.dungeon.width, self.dungeon.height, self.ruangan)
         self.camera.perbarui(self.ruangan, snap=True)
@@ -212,36 +208,21 @@ class Permainan:
                     if event.key == K_ESCAPE:
                         print("Keluar: tombol ESC ditekan")
                         self.running = False
-                    if event.key == K_F1:
-                        self.debug = not self.debug
-                    if event.key == K_m:
-                        self.mode_ruangan = not self.mode_ruangan
-                    if event.key == K_f:
-                        self.penuh_layar = not self.penuh_layar
                     if event.key in (K_1, K_2, K_3, K_4):
                         self.ruangan = event.key - K_0
 
             self.dungeon.gambar(self.world)
-            if self.debug:
-                self.dungeon.gambar_debug(self.world)
 
-            if self.mode_ruangan:
-                self.camera.perbarui(self.ruangan)
-                view = self.camera.ambil_rect()
-            else:
-                view = self.full_rect
+            self.camera.perbarui(self.ruangan)
+            view = self.camera.ambil_rect()
 
             bagian = self.world.subsurface(view)
             screen.fill((0, 0, 0))
-            if self.penuh_layar:
-                scaled = pygame.transform.scale(bagian, (S_WIDTH, S_HEIGHT))
-                screen.blit(scaled, (0, 0))
-            else:
-                scale = min(S_WIDTH / view.w, S_HEIGHT / view.h)
-                size = (int(view.w * scale), int(view.h * scale))
-                scaled = pygame.transform.scale(bagian, size)
-                screen.blit(scaled, ((S_WIDTH - size[0]) // 2,
-                                     (S_HEIGHT - size[1]) // 2))
+            scale = min(S_WIDTH / view.w, S_HEIGHT / view.h)
+            size = (int(view.w * scale), int(view.h * scale))
+            scaled = pygame.transform.scale(bagian, size)
+            screen.blit(scaled, ((S_WIDTH - size[0]) // 2,
+                                 (S_HEIGHT - size[1]) // 2))
 
             pygame.display.flip()
 
