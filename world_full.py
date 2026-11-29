@@ -442,10 +442,3 @@ if __name__ == "__main__":
         game.jalankan()
     except SystemExit:
         pass
-    except Exception:
-        pesan = traceback.format_exc()
-        print(pesan)
-        with open(os.path.join(BASE_DIR, "error.txt"), "w") as f:
-            f.write(pesan)
-        pygame.quit()
-        input("Terjadi error (tersimpan di error.txt). Tekan Enter untuk menutup...")
