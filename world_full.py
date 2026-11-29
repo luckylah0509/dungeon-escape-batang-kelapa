@@ -41,7 +41,7 @@ class DataArea:
 
 # MAP 1
 class DataMap1(DataArea):
-    NAMA = "Map 1"
+    NAMA = "Shadowfang Citadel"
     FILE_MAP = "dungeon_map.png"
 
     # Area lantai yang boleh dilewati (ruangan + lorong)
@@ -112,7 +112,7 @@ class DataMap1(DataArea):
 
 # MAP 2
 class DataMap2(DataArea):
-    NAMA = "Map 2"
+    NAMA = "Abyssal Depths"
     FILE_MAP = "dungeon_map_2.png"
 
     WALKABLE_AREAS = [
@@ -190,7 +190,7 @@ class DataMap2(DataArea):
 
 # MAP 3
 class DataMap3(DataArea):
-    NAMA = "Map 3"
+    NAMA = "Eternal Ruins"
     FILE_MAP = "dungeon_map_3.png"
 
     WALKABLE_AREAS = [
