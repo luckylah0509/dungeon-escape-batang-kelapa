@@ -1,20 +1,8 @@
 Traceback (most recent call last):
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 421, in <module>
-    game = Permainan()
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 350, in __init__
-    self.player = Karakter("Green Lantern Energy")
-                  ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 51, in __init__
-    'attack': self.load_frames('attack.gif', 0),
-              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 72, in load_frames
-    frame = sheet.subsurface((
-            ~~~~~~~~~~~~~~~~^^
-    x * self.frame_width,
-    ^^^^^^^^^^^^^^^^^^^^^
-    ...<2 lines>...
-        self.frame_height
-        ^^^^^^^^^^^^^^^^^
-    )).copy()
-    ^^
-ValueError: subsurface rectangle outside surface area
+  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 477, in <module>
+    game.jalankan()
+    ~~~~~~~~~~~~~^^
+  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 431, in jalankan
+    self.player.attack()
+    ^^^^^^^^^^^^^^^^^^
+AttributeError: 'Karakter' object has no attribute 'attack'. Did you mean: 'attacking'?

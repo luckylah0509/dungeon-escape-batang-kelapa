@@ -2,6 +2,7 @@ import os
 import sys
 import pygame
 from pygame.locals import *
+from PIL import Image, ImageSequence
 
 pygame.init()
 clock = pygame.time.Clock()
@@ -43,35 +44,42 @@ class Karakter:
         self.frame_width = 128
         self.frame_height = 128
 
-        self.animasi={
-            'down': self.load_frames('Skeleton_Idle.png',0),
-            'left': self.load_frames('Skeleton_Idle.png',1),
-            'right': self.load_frames('Skeleton_Idle.png',2),
-            'up': self.load_frames('Skeleton_Idle.png',3),
-            'attack': self.load_frames('attack.gif', 0),
-            
+        self.animasi = {
+            'down': self.load_frames('Skeleton_Idle.png', 0),
+            'left': self.load_frames('Skeleton_Idle.png', 1),
+            'right': self.load_frames('Skeleton_Idle.png', 2),
+            'up': self.load_frames('Skeleton_Idle.png', 3),
+
+            'attack': self.load_gif_frames('attack.gif')
         }
 
         self.status = 'down'
         self.frame_index = 0
         self.animation_speed = 120
         self.last_update = pygame.time.get_ticks()
-
+        self.attacking = False
+        self.damage = 25
+        self.status_sebelum_attack = 'down'
         self.image = self.animasi[self.status][0]
 
 
     # MEMBACA SPRITE SHEET
    
-    def load_frames(self, filename,row):
+    
+    def load_frames(self, filename, row):
         path = os.path.join(BASE_DIR, filename)
         sheet = pygame.image.load(path).convert_alpha()
+
+        # MENAMPILKAN INFORMASI UKURAN GAMBAR
+        print("Nama file:", filename)
+        print("Ukuran gambar:", sheet.get_size())
+        print("Ukuran frame:", self.frame_width, self.frame_height)
 
         frames = []
 
         for x in range(4):
-
             frame = sheet.subsurface((
-            x * self.frame_width,
+                x * self.frame_width,
                 row * self.frame_height,
                 self.frame_width,
                 self.frame_height
@@ -90,7 +98,62 @@ class Karakter:
         return frames
 
 
-        # MEMPERBARUI ANIMASI
+
+        
+    def load_gif_frames(self, filename):
+        path = os.path.join(BASE_DIR, filename)
+
+        gif = Image.open(path)
+        raw_frames = []
+
+        # Membaca seluruh frame GIF
+        for frame in ImageSequence.Iterator(gif):
+            raw_frames.append(frame.convert("RGBA").copy())
+
+        # Mencari batas seluruh gambar agar posisi karakter konsisten
+        batas = [frame.getchannel("A").getbbox() for frame in raw_frames]
+        batas = [b for b in batas if b is not None]
+
+        left = min(b[0] for b in batas)
+        top = min(b[1] for b in batas)
+        right = max(b[2] for b in batas)
+        bottom = max(b[3] for b in batas)
+
+        frames = []
+
+        for frame in raw_frames:
+            frame = frame.crop((left, top, right, bottom))
+
+            surface = pygame.image.fromstring(
+                frame.tobytes(),
+                frame.size,
+                "RGBA"
+            ).convert_alpha()
+
+            # Memperbesar animasi 2 kali
+            surface = pygame.transform.scale(
+                surface,
+                (surface.get_width() * 2, surface.get_height() * 2)
+            )
+
+            frames.append(surface)
+
+        return frames
+
+    def attack(self):
+        if self.attacking:
+            return
+
+        self.attacking = True
+        self.status_sebelum_attack = self.status
+
+        self.status = 'attack'
+        self.frame_index = 0
+
+        self.last_update = pygame.time.get_ticks()
+
+        self.image = self.animasi['attack'][0]
+        
     def update_animation(self):
 
         current_time = pygame.time.get_ticks()
@@ -98,52 +161,35 @@ class Karakter:
         if current_time - self.last_update >= self.animation_speed:
 
             self.last_update = current_time
-
             self.frame_index += 1
 
-            # Jika animasi attack selesai
+            # ANIMASI ATTACK
             if self.attacking:
 
                 if self.frame_index >= len(self.animasi['attack']):
+
                     self.attacking = False
                     self.frame_index = 0
-                    self.status = 'down'
+
+                    self.status = self.status_sebelum_attack
+
+                    self.image = self.animasi[self.status][0]
 
                 else:
                     self.image = self.animasi['attack'][self.frame_index]
 
+            # ANIMASI IDLE
             else:
+
                 if self.frame_index >= len(self.animasi[self.status]):
                     self.frame_index = 0
 
                 self.image = self.animasi[self.status][self.frame_index]
-
-    # MENGGAMBAR KARAKTER
     def draw(self, surface):
         surface.blit(self.image, (self.x, self.y))  
 
     # SERANGAN DASAR
-    def attack(self):
-        if self.attacking:
-            return
-
-        self.attacking = True
-        self.status = 'attack'
-        self.frame_index = 0
-
-        self.last_update = pygame.time.get_ticks()
-
-        self.image = self.animasi['attack'][0]
-
-        # Memeriksa jarak target
-
-        # Memberikan damage kepada target
-        pass
-
-    # SKILL KHUSUS
-    def energy_blast(self):
-
-        print(f"{self.nama} menggunakan Energy Blast!")
+       
 
     
 
@@ -182,7 +228,12 @@ def mobilitas(karakter):
          karakter.last_update = pygame.time.get_ticks()
          karakter.image = karakter.animasi[karakter.status][0]
 
+    def mobilitas(karakter):
 
+        if karakter.attacking:
+            return
+
+        keys = pygame.key.get_pressed()
 class DataArea:
     WALKABLE_AREAS = [
         pygame.Rect(95, 98, 435, 430),
