@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 477, in <module>
-    game.jalankan()
-    ~~~~~~~~~~~~~^^
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 431, in jalankan
-    self.player.attack()
-    ^^^^^^^^^^^^^^^^^^
-AttributeError: 'Karakter' object has no attribute 'attack'. Did you mean: 'attacking'?
