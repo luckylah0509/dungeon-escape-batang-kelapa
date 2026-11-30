@@ -465,7 +465,7 @@ class Permainan:
             print("Gagal memuat", DAFTAR_MAP[nomor].FILE_MAP, "->", e)
 
     def gambar_info(self):
-        teks = "%s | Ruang %d | F1-F3: ganti map | 1-4: ganti ruangan" % (
+        teks = "%s | Ruang %d" % (
             self.data.NAMA, self.ruangan)
         label = self.font.render(teks, True, (255, 255, 255), (0, 0, 0))
         screen.blit(label, (8, 8))
