@@ -1,11 +1,11 @@
 Traceback (most recent call last):
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 380, in <module>
+  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 399, in <module>
     game.jalankan()
     ~~~~~~~~~~~~~^^
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 341, in jalankan
-    self.player.update_animation()
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 79, in update_animation
-    if current_time - self.last_update >= self.animation_speed:
-                      ^^^^^^^^^^^^^^^^
-AttributeError: 'Karakter' object has no attribute 'last_update'
+  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 367, in jalankan
+    self.player.draw(self.world)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\user\Desktop\BCKUP\dungeon-escape-batang-kelapa\world_1.py", line 114, in draw
+    if not self.facing_right:
+           ^^^^^^^^^^^^^^^^^
+AttributeError: 'Karakter' object has no attribute 'facing_right'

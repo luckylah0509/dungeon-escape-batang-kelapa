@@ -30,46 +30,64 @@ class Karakter:
 
     def __init__(self, kemampuan):
 
-        # IDENTITAS KARAKTER
-        self.nama = "Hal Jordan"
+       
+        self.nama = "Dimas Ukin"
         self.health = 100
         self.kecepatan = 5
         self.kemampuan = kemampuan
 
-        # POSISI KARAKTER
+        
         self.x = 150
         self.y = 150
 
-        # MEMUAT GAMBAR KARAKTER
-        image_path = os.path.join(BASE_DIR, "SLIMEYMEY1.png")
-        self.image = pygame.image.load(image_path).convert_alpha()
+        self.frame_width = 128
+        self.frame_height = 128
 
-        # MENGATUR UKURAN GAMBAR
-        self.image = pygame.transform.scale(self.image, (48, 48))
+        self.animasi={
+            'down': self.load_frames('Skeleton_Idle.png',0),
+            'left': self.load_frames('Skeleton_Idle.png',1),
+            'right': self.load_frames('Skeleton_Idle.png',2),
+            'up': self.load_frames('Skeleton_Idle.png',3),
 
-        # ARAH KARAKTER
-        self.facing_right = True
+        }
+
+        self.status = 'down'
+        self.frame_index = 0
+        self.animation_speed = 120
+        self.last_update = pygame.time.get_ticks()
+
+        self.image = self.animasi[self.status][0]
+
 
     # MEMBACA SPRITE SHEET
-    def load_frames(self, filename):
-
+   
+    def load_frames(self, filename,row):
         path = os.path.join(BASE_DIR, filename)
         sheet = pygame.image.load(path).convert_alpha()
 
         frames = []
 
-        for x in range(sheet.get_width() // self.frame_width):
+        for x in range(4):
 
             frame = sheet.subsurface((
-                x * self.frame_width,
-                0,
+            x * self.frame_width,
+                row * self.frame_height,
                 self.frame_width,
                 self.frame_height
             )).copy()
 
+            batas = frame.get_bounding_rect()
+            frame = frame.subsurface(batas).copy()
+
+            frame = pygame.transform.scale(
+                frame,
+                (frame.get_width() * 2, frame.get_height() * 2)
+            )
+
             frames.append(frame)
 
         return frames
+
 
     # MEMPERBARUI ANIMASI
     def update_animation(self):
@@ -111,36 +129,35 @@ class Karakter:
     
 
 
-# FUNGSI MOBILITAS KARAKTER
-
-# FUNGSI MOBILITAS KARAKTER
 def mobilitas(karakter):
 
     keys = pygame.key.get_pressed()
-
+    arah_baru = karakter.status
     bergerak = False
 
     # GERAK KE KIRI
     if keys[K_a] or keys[K_LEFT]:
         karakter.x -= karakter.kecepatan
-        karakter.facing_right = False
+        arah_baru = 'left'
         bergerak = True
 
     # GERAK KE KANAN
     if keys[K_d] or keys[K_RIGHT]:
         karakter.x += karakter.kecepatan
-        karakter.facing_right = True
+        arah_baru = 'right'
         bergerak = True
 
     # GERAK KE ATAS
     if keys[K_w] or keys[K_UP]:
         karakter.y -= karakter.kecepatan
+        arah_baru = 'up'
         bergerak = True
 
     # GERAK KE BAWAH
-    if keys[K_s] or keys[K_DOWN]:
-        karakter.y += karakter.kecepatan
-        bergerak = True
+    if arah_baru != karakter.status:
+         karakter.frame_index = 0
+         karakter.last_update = pygame.time.get_ticks()
+         karakter.image = karakter.animasi[karakter.status][0]
 
 
 class DataArea:
@@ -318,58 +335,61 @@ class Permainan:
         self.camera = Kamera(self.dungeon.width, self.dungeon.height, self.ruangan)
         self.camera.perbarui(self.ruangan, snap=True)
 
+    
+      
+   
     def jalankan(self):
         while self.running:
             clock.tick(FPS)
 
+            # 1. MEMBACA INPUT EVENT
             for event in pygame.event.get():
                 if event.type == QUIT:
-                    print("Keluar: jendela ditutup (event QUIT)")
                     self.running = False
+
                 if event.type == KEYDOWN:
                     if event.key == K_ESCAPE:
-                        print("Keluar: tombol ESC ditekan")
                         self.running = False
+
                     if event.key in (K_1, K_2, K_3, K_4):
                         self.ruangan = event.key - K_0
 
-            
-# MEMPERBARUI GERAKAN KARAKTER
-                mobilitas(self.player)
+            # 2. GERAK KARAKTER
+            mobilitas(self.player)
 
-                # MEMPERBARUI FRAME ANIMASI
-              
-                # MENGGAMBAR DUNGEON
-                # MEMPERBARUI GERAKAN KARAKTER
-                mobilitas(self.player)
+            # 3. UPDATE ANIMASI
+            self.player.update_animation()
 
-                # MEMPERBARUI ANIMASI KARAKTER
-               
+            # 4. GAMBAR MAP
+            self.dungeon.gambar(self.world)
 
-                # MENGGAMBAR DUNGEON
-                self.dungeon.gambar(self.world)
+            # 5. GAMBAR KARAKTER
+            self.player.draw(self.world)
 
-                # MENGGAMBAR KARAKTER DI ATAS MAP
-                self.player.draw(self.world)
+            # 6. UPDATE KAMERA
+            self.camera.perbarui(self.ruangan)
+            view = self.camera.ambil_rect()
 
-                # MEMPERBARUI KAMERA
-                self.camera.perbarui(self.ruangan)
-                view = self.camera.ambil_rect()
-
-                view = self.camera.ambil_rect()
-
+            # 7. TAMPILKAN AREA KAMERA
             bagian = self.world.subsurface(view)
             screen.fill((0, 0, 0))
+
             scale = min(S_WIDTH / view.w, S_HEIGHT / view.h)
             size = (int(view.w * scale), int(view.h * scale))
+
             scaled = pygame.transform.scale(bagian, size)
-            screen.blit(scaled, ((S_WIDTH - size[0]) // 2,
-                                 (S_HEIGHT - size[1]) // 2))
+
+            screen.blit(scaled, (
+                (S_WIDTH - size[0]) // 2,
+                (S_HEIGHT - size[1]) // 2
+            ))
 
             pygame.display.flip()
 
         pygame.quit()
         sys.exit()
+
+
 print('dimasukin')
 
 if __name__ == "__main__":
