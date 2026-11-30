@@ -5,20 +5,15 @@ from pygame.locals import *
 
 pygame.init()
 
-FULLSCREEN_MODE = False
-
-if FULLSCREEN_MODE:
-    screen = pygame.display.set_mode((0, 0), FULLSCREEN)
-else:
-    screen = pygame.display.set_mode((1280, 720))
+screen = pygame.display.set_mode((1280, 720))
 S_WIDTH, S_HEIGHT = screen.get_size()
-
 pygame.display.set_caption("Batang kelapa88")
 
 clock = pygame.time.Clock()
 FPS = 30
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
 
 # DATA AREA MAP
 class DataArea:
@@ -126,7 +121,6 @@ class DataMap2(DataArea):
         pygame.Rect(895, 92, 390, 206),
     ]
 
-    # Rintangan: tong, peti, rak, bangku, lubang, papan
     OBSTACLES = [
         # Ruang 1
         pygame.Rect(95, 90, 52, 18),
@@ -187,6 +181,7 @@ class DataMap2(DataArea):
         4: pygame.Rect(880, 38, 425, 292),
     }
 
+
 # MAP 3
 class DataMap3(DataArea):
     NAMA = "Eternal Ruins"
@@ -202,7 +197,6 @@ class DataMap3(DataArea):
         pygame.Rect(775, 157, 325, 163),
     ]
 
-    # Rintangan: tong, peti, rak, bangku, lubang, papan
     OBSTACLES = [
         # Ruang 1
         pygame.Rect(442, 100, 45, 31),
@@ -259,15 +253,16 @@ class DataMap3(DataArea):
         4: pygame.Rect(695, 386, 421, 287),
     }
 
-#ruangan bos
+
+# MAP 4: ruangan bos (satu pintu masuk, arena lebih luas)
 class Datamap4(DataArea):
     NAMA = "Final bos"
     FILE_MAP = "ruangan_bos.png"
 
     WALKABLE_AREAS = [
-        # Ruang batu 
+        # Ruang batu (pintu masuk)
         pygame.Rect(48, 280, 160, 160),
-        # Pintu lorong rumput
+        # Lorong rumput
         pygame.Rect(208, 314, 500, 92),
         # Arena boss
         pygame.Rect(820, 90, 240, 70),
@@ -285,8 +280,7 @@ class Datamap4(DataArea):
         pygame.Rect(1046, 154, 28, 63),
         pygame.Rect(1150, 308, 28, 64),
         pygame.Rect(838, 460, 28, 64),
-        pygame.Rect(1046, 460, 28, 64), 
-
+        pygame.Rect(1046, 460, 28, 64),
     ]
 
     TORCHES = [
@@ -305,17 +299,20 @@ class Datamap4(DataArea):
     ROOM_VIEWS = {
         1: pygame.Rect(20, 215, 240, 265),   # ruang batu
         2: pygame.Rect(200, 260, 520, 200),  # lorong
-        3: pygame.Rect(690, 60, 580, 580),
-        4: pygame.Rect(690, 60, 580, 580), #supaya tidak ada bug
+        3: pygame.Rect(690, 60, 580, 580),   # arena boss
+        4: pygame.Rect(690, 60, 580, 580),   # sama dengan 3, supaya tombol 4 tidak error
     }
 
-# Daftar map yang bisa dipilih
+
+# Daftar map
 DAFTAR_MAP = {
     1: DataMap1,
     2: DataMap2,
     3: DataMap3,
     4: Datamap4,
 }
+MAP_AWAL = 1
+
 
 # KELAS PETA DUNGEON
 class PetaDungeon:
@@ -326,6 +323,7 @@ class PetaDungeon:
         self.image = pygame.image.load(path).convert()
         self.width, self.height = self.image.get_size()
 
+        # Muat frame animasi obor dari sprite sheet
         self.torch_frame = []
         fw, fh = data.TORCH_FRAME_W, data.TORCH_FRAME_H
         cx, cy, cw, ch = data.TORCH_CROP or (0, 0, fw, fh)
@@ -347,6 +345,7 @@ class PetaDungeon:
             self._hapus_obor_statis()
 
     def _hapus_obor_statis(self):
+        # Tutup obor gambar asli dengan potongan tembok di sebelahnya
         d = self.data
         for x, y, dx in d.TORCHES:
             area = pygame.Rect(x - d.TORCH_CLEAR_OX, y - d.TORCH_CLEAR_OY,
@@ -397,6 +396,7 @@ class PetaDungeon:
         for obs in self.data.OBSTACLES:
             pygame.draw.rect(surface, (255, 0, 0), obs, 2)
 
+
 # KELAS KAMERA
 class Kamera:
 
@@ -423,45 +423,26 @@ class Kamera:
         x, y, w, h = self.view
         r = pygame.Rect(round(x), round(y), max(1, round(w)), max(1, round(h)))
         return r.clip(self.map_rect)
-        
+
+
 # KELAS PERMAINAN
 class Permainan:
 
     def __init__(self):
         self.running = True
         self.font = pygame.font.Font(None, 28)
-        self.cache = {}
-        self.map_aktif = 1
-        self.ruangan = 1
-        self._muat_map(1)
 
-    def _muat_map(self, nomor):
-        data = DAFTAR_MAP[nomor]
-        if nomor not in self.cache:
-            dungeon = PetaDungeon(data)
-            world = pygame.Surface((dungeon.width, dungeon.height))
-            self.cache[nomor] = (dungeon, world)
-
-        self.map_aktif = nomor
-        self.data = data
-        self.dungeon, self.world = self.cache[nomor]
+        self.data = DAFTAR_MAP[MAP_AWAL]
+        self.dungeon = PetaDungeon(self.data)
+        self.world = pygame.Surface((self.dungeon.width, self.dungeon.height))
 
         self.ruangan = 1
         self.camera = Kamera(self.dungeon.width, self.dungeon.height,
-                             data.ROOM_VIEWS, self.ruangan)
+                             self.data.ROOM_VIEWS, self.ruangan)
         self.camera.perbarui(self.ruangan, snap=True)
 
-    def ganti_map(self, nomor):
-        if nomor == self.map_aktif:
-            return
-        try:
-            self._muat_map(nomor)
-        except (pygame.error, FileNotFoundError) as e:
-            print("Gagal memuat", DAFTAR_MAP[nomor].FILE_MAP, "->", e)
-
     def gambar_info(self):
-        teks = "%s | Ruang %d" % (
-            self.data.NAMA, self.ruangan)
+        teks = "%s | Ruang %d" % (self.data.NAMA, self.ruangan)
         label = self.font.render(teks, True, (255, 255, 255), (0, 0, 0))
         screen.blit(label, (8, 8))
 
@@ -471,13 +452,16 @@ class Permainan:
 
             for event in pygame.event.get():
                 if event.type == QUIT:
-                    print("Keluar: jendela ditutup (event QUIT)")
                     self.running = False
                 if event.type == KEYDOWN:
                     if event.key == K_ESCAPE:
-                        print("Keluar: tombol ESC ditekan")
                         self.running = False
+                    if event.key in (K_1, K_2, K_3, K_4):
+                        nomor = event.key - K_0
+                        if nomor in self.data.ROOM_VIEWS:
+                            self.ruangan = nomor
 
+            # gambar peta + obor animasi setiap frame
             self.dungeon.gambar(self.world)
 
             self.camera.perbarui(self.ruangan)
@@ -497,8 +481,8 @@ class Permainan:
         pygame.quit()
         sys.exit()
 
+
 if __name__ == "__main__":
-    import traceback
     try:
         game = Permainan()
         game.jalankan()
