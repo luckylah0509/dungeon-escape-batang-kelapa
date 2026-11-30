@@ -316,6 +316,7 @@ class Datamap4(DataArea):
         1: pygame.Rect(20, 215, 240, 265),   # ruang batu
         2: pygame.Rect(200, 260, 520, 200),  # lorong
         3: pygame.Rect(690, 60, 580, 580),   # arena boss
+        4: pygame.Rect(690, 60, 580, 580),
     }
 
 
