@@ -15,7 +15,6 @@ ASSET_DIR = "assets"
 MAP_DIR = os.path.join(ASSET_DIR, "maps")
 TORCH_DIR = os.path.join(ASSET_DIR, "torch")
 
-
 class DataArea:
     NAMA = ""
     FILE_MAP = ""
@@ -137,8 +136,7 @@ class DataMap3(DataArea):
     TORCH_DRAW_OX, TORCH_DRAW_OY = -6, 0
     ROOM_VIEWS = {1:pygame.Rect(147,45,432,240), 2:pygame.Rect(759,75,357,260),
                   3:pygame.Rect(147,422,444,247), 4:pygame.Rect(695,386,421,287)}
-
-
+    
 class DataMap4(DataArea):
     NAMA = "Final bos"
     FILE_MAP = "ruangan_bos.png"
@@ -227,7 +225,6 @@ class PetaDungeon:
         surface.blit(self.image, (0, 0))
         self.gambar_obor(surface)
 
-    # ==== KOLISI / TABRAKAN (dipakai untuk gerak pemain) ====
     def titik_bisa_dilewati(self, x, y):
         for area in self.data.WALKABLE_AREAS:
             if area.collidepoint(x, y):
@@ -256,7 +253,6 @@ class PetaDungeon:
         for obs in self.data.OBSTACLES:
             pygame.draw.rect(surface, (255, 0, 0), obs, 2)
 
-
 class Kamera:
     def __init__(self, map_w, map_h, room_views, start_room):
         self.map_rect = pygame.Rect(0, 0, map_w, map_h)
@@ -277,7 +273,6 @@ class Kamera:
     def ambil_rect(self):
         x, y, w, h = self.view
         return pygame.Rect(round(x), round(y), max(1, round(w)), max(1, round(h))).clip(self.map_rect)
-
 
 class Permainan:
     def __init__(self):
@@ -333,7 +328,6 @@ class Permainan:
 
         pygame.quit()
         sys.exit()
-
 
 if __name__ == "__main__":
     try:
