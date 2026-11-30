@@ -267,9 +267,66 @@ class DataMap3(DataArea):
         4: pygame.Rect(695, 386, 421, 287),
     }
 
+#ruangan bos
+class Datamap4(DataArea):
+    NAMA = "Final bos"
+    FILE_MAP = "ruangan_bos.png"
 
-# Map yang dipakai (ganti ke DataMap2 atau DataMap3 untuk memakai map lain)
-MAP_AKTIF = DataMap1
+    WALKABLE_AREAS = [
+        # Ruang batu (kiri)
+        pygame.Rect(48, 280, 160, 160),
+        # Pintu + lorong rumput
+        pygame.Rect(208, 314, 500, 92),
+        # Arena boss (dibagi per lapisan agar mengikuti bentuk pulau)
+        pygame.Rect(820, 90, 240, 70),
+        pygame.Rect(770, 160, 340, 60),
+        pygame.Rect(715, 220, 480, 260),
+        pygame.Rect(1190, 280, 48, 130),
+        pygame.Rect(705, 480, 490, 60),
+        pygame.Rect(740, 540, 440, 50),
+        pygame.Rect(800, 590, 260, 25),
+    ]
+
+    # Rintangan: 5 pilar di arena
+    OBSTACLES = [
+        pygame.Rect(838, 154, 28, 63),   # pilar kiri atas
+        pygame.Rect(1046, 154, 28, 63),  # pilar kanan atas
+        pygame.Rect(1150, 308, 28, 64),  # pilar kanan tengah
+        pygame.Rect(838, 460, 28, 64),   # pilar kiri bawah
+        pygame.Rect(1046, 460, 28, 64),  # pilar kanan bawah
+        # Opsional: altar/segel merah di tengah (hapus jika boss tidak perlu terblokir)
+        # pygame.Rect(897, 318, 120, 86),
+    ]
+
+    # (x, y, rotasi) -> obinstan di dinding atas ruang batu
+    TORCHES = [
+        (83, 244, 0),
+        (180, 244, 0),
+    ]
+    TORCH_FILE = "torch_frames_4.png"
+    TORCH_FRAME_W, TORCH_FRAME_H = 48, 66
+    TORCH_CROP = (12, 5, 27, 42)
+    TORCH_SCALE = 0.59
+    TORCH_CLEAR_W, TORCH_CLEAR_H = 26, 36
+    TORCH_CLEAR_OX, TORCH_CLEAR_OY = -1, 11
+    TORCH_DRAW_OX, TORCH_DRAW_OY = -6, 0
+    TORCH_FRAME_MS = 120
+
+    ROOM_VIEWS = {
+        1: pygame.Rect(20, 215, 240, 265),   # ruang batu
+        2: pygame.Rect(200, 260, 520, 200),  # lorong
+        3: pygame.Rect(690, 60, 580, 580),   # arena boss
+    }
+
+
+# Daftar map yang bisa dipilih
+DAFTAR_MAP = {
+    1: DataMap1,
+    2: DataMap2,
+    3: DataMap3,
+    4: Datamap4,
+}
+TOMBOL_MAP = {K_F1: 1, K_F2: 2, K_F3: 3, K_F4: 4}
 
 
 # KELAS PETA DUNGEON
@@ -387,18 +444,38 @@ class Permainan:
     def __init__(self):
         self.running = True
         self.font = pygame.font.Font(None, 28)
+        self.cache = {}
+        self.map_aktif = 1
+        self.ruangan = 1
+        # map pertama: kalau gagal dimuat, error ditangani handler di bawah
+        self._muat_map(1)
 
-        self.data = MAP_AKTIF
-        self.dungeon = PetaDungeon(self.data)
-        self.world = pygame.Surface((self.dungeon.width, self.dungeon.height))
+    def _muat_map(self, nomor):
+        data = DAFTAR_MAP[nomor]
+        if nomor not in self.cache:
+            dungeon = PetaDungeon(data)
+            world = pygame.Surface((dungeon.width, dungeon.height))
+            self.cache[nomor] = (dungeon, world)
+
+        self.map_aktif = nomor
+        self.data = data
+        self.dungeon, self.world = self.cache[nomor]
 
         self.ruangan = 1
         self.camera = Kamera(self.dungeon.width, self.dungeon.height,
-                             self.data.ROOM_VIEWS, self.ruangan)
+                             data.ROOM_VIEWS, self.ruangan)
         self.camera.perbarui(self.ruangan, snap=True)
 
+    def ganti_map(self, nomor):
+        if nomor == self.map_aktif:
+            return
+        try:
+            self._muat_map(nomor)
+        except (pygame.error, FileNotFoundError) as e:
+            print("Gagal memuat", DAFTAR_MAP[nomor].FILE_MAP, "->", e)
+
     def gambar_info(self):
-        teks = "%s | Ruang %d " % (
+        teks = "%s | Ruang %d | F1-F3: ganti map | 1-4: ganti ruangan" % (
             self.data.NAMA, self.ruangan)
         label = self.font.render(teks, True, (255, 255, 255), (0, 0, 0))
         screen.blit(label, (8, 8))
@@ -415,6 +492,10 @@ class Permainan:
                     if event.key == K_ESCAPE:
                         print("Keluar: tombol ESC ditekan")
                         self.running = False
+                    if event.key in (K_1, K_2, K_3, K_4):
+                        self.ruangan = event.key - K_0
+                    if event.key in TOMBOL_MAP:
+                        self.ganti_map(TOMBOL_MAP[event.key])
 
             self.dungeon.gambar(self.world)
 
@@ -435,6 +516,7 @@ class Permainan:
         pygame.quit()
         sys.exit()
 
+
 if __name__ == "__main__":
     import traceback
     try:
@@ -442,3 +524,4 @@ if __name__ == "__main__":
         game.jalankan()
     except SystemExit:
         pass
+
