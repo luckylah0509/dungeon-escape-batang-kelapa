@@ -187,7 +187,6 @@ class DataMap2(DataArea):
         4: pygame.Rect(880, 38, 425, 292),
     }
 
-
 # MAP 3
 class DataMap3(DataArea):
     NAMA = "Eternal Ruins"
@@ -310,7 +309,6 @@ class Datamap4(DataArea):
         4: pygame.Rect(690, 60, 580, 580), #supaya tidak ada bug
     }
 
-
 # Daftar map yang bisa dipilih
 DAFTAR_MAP = {
     1: DataMap1,
@@ -318,7 +316,6 @@ DAFTAR_MAP = {
     3: DataMap3,
     4: Datamap4,
 }
-
 
 # KELAS PETA DUNGEON
 class PetaDungeon:
@@ -400,7 +397,6 @@ class PetaDungeon:
         for obs in self.data.OBSTACLES:
             pygame.draw.rect(surface, (255, 0, 0), obs, 2)
 
-
 # KELAS KAMERA
 class Kamera:
 
@@ -427,8 +423,7 @@ class Kamera:
         x, y, w, h = self.view
         r = pygame.Rect(round(x), round(y), max(1, round(w)), max(1, round(h)))
         return r.clip(self.map_rect)
-
-
+        
 # KELAS PERMAINAN
 class Permainan:
 
@@ -482,8 +477,6 @@ class Permainan:
                     if event.key == K_ESCAPE:
                         print("Keluar: tombol ESC ditekan")
                         self.running = False
-                    if event.key in (K_1, K_2, K_3, K_4):
-                        self.ruangan = event.key - K_0
 
             self.dungeon.gambar(self.world)
 
@@ -511,4 +504,3 @@ if __name__ == "__main__":
         game.jalankan()
     except SystemExit:
         pass
-
