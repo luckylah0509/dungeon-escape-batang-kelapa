@@ -48,7 +48,8 @@ class Karakter:
             'left': self.load_frames('Skeleton_Idle.png',1),
             'right': self.load_frames('Skeleton_Idle.png',2),
             'up': self.load_frames('Skeleton_Idle.png',3),
-
+            'attack': self.load_frames('attack.gif', 0),
+            
         }
 
         self.status = 'down'
@@ -89,7 +90,7 @@ class Karakter:
         return frames
 
 
-    # MEMPERBARUI ANIMASI
+        # MEMPERBARUI ANIMASI
     def update_animation(self):
 
         current_time = pygame.time.get_ticks()
@@ -100,26 +101,44 @@ class Karakter:
 
             self.frame_index += 1
 
-            if self.frame_index >= len(self.animasi[self.status]):
-                self.frame_index = 0
+            # Jika animasi attack selesai
+            if self.attacking:
 
-            self.image = self.animasi[self.status][self.frame_index]
+                if self.frame_index >= len(self.animasi['attack']):
+                    self.attacking = False
+                    self.frame_index = 0
+                    self.status = 'down'
+
+                else:
+                    self.image = self.animasi['attack'][self.frame_index]
+
+            else:
+                if self.frame_index >= len(self.animasi[self.status]):
+                    self.frame_index = 0
+
+                self.image = self.animasi[self.status][self.frame_index]
 
     # MENGGAMBAR KARAKTER
     def draw(self, surface):
-
-        image = self.image
-
-        # Membalik gambar jika menghadap kiri
-        if not self.facing_right:
-            image = pygame.transform.flip(image, True, False)
-
-        surface.blit(image, (self.x, self.y))
+        surface.blit(self.image, (self.x, self.y))  
 
     # SERANGAN DASAR
     def attack(self):
+        if self.attacking:
+            return
 
-        print(f"{self.nama} menyerang menggunakan energi Green Lantern!")
+        self.attacking = True
+        self.status = 'attack'
+        self.frame_index = 0
+
+        self.last_update = pygame.time.get_ticks()
+
+        self.image = self.animasi['attack'][0]
+
+        # Memeriksa jarak target
+
+        # Memberikan damage kepada target
+        pass
 
     # SKILL KHUSUS
     def energy_blast(self):
@@ -151,6 +170,10 @@ def mobilitas(karakter):
     if keys[K_w] or keys[K_UP]:
         karakter.y -= karakter.kecepatan
         arah_baru = 'up'
+        bergerak = True
+    if keys[K_s] or keys[K_DOWN]:
+        karakter.y += karakter.kecepatan
+        arah_baru = 'down'
         bergerak = True
 
     # GERAK KE BAWAH
@@ -350,7 +373,8 @@ class Permainan:
                 if event.type == KEYDOWN:
                     if event.key == K_ESCAPE:
                         self.running = False
-
+                    if event.key == K_e:
+                        self.player.attack()
                     if event.key in (K_1, K_2, K_3, K_4):
                         self.ruangan = event.key - K_0
 
