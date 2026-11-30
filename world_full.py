@@ -194,19 +194,12 @@ class DataMap3(DataArea):
     FILE_MAP = "dungeon_map_3.png"
 
     WALKABLE_AREAS = [
-        # Ruang 1
         pygame.Rect(163, 112, 400, 158),
-        # Lorong ruang 1
         pygame.Rect(333, 262, 45, 245),
-        # Ruang 3
         pygame.Rect(163, 500, 412, 152),
-        # Penghubung ruang 3
         pygame.Rect(575, 520, 125, 58),
-        # Ruang 4
         pygame.Rect(711, 468, 389, 187),
-        # Lorong ruang 2
         pygame.Rect(905, 320, 50, 150),
-        # Ruang 2
         pygame.Rect(775, 157, 325, 163),
     ]
 
@@ -273,11 +266,11 @@ class Datamap4(DataArea):
     FILE_MAP = "ruangan_bos.png"
 
     WALKABLE_AREAS = [
-        # Ruang batu (kiri)
+        # Ruang batu 
         pygame.Rect(48, 280, 160, 160),
-        # Pintu + lorong rumput
+        # Pintu lorong rumput
         pygame.Rect(208, 314, 500, 92),
-        # Arena boss (dibagi per lapisan agar mengikuti bentuk pulau)
+        # Arena boss
         pygame.Rect(820, 90, 240, 70),
         pygame.Rect(770, 160, 340, 60),
         pygame.Rect(715, 220, 480, 260),
@@ -289,16 +282,14 @@ class Datamap4(DataArea):
 
     # Rintangan: 5 pilar di arena
     OBSTACLES = [
-        pygame.Rect(838, 154, 28, 63),   # pilar kiri atas
-        pygame.Rect(1046, 154, 28, 63),  # pilar kanan atas
-        pygame.Rect(1150, 308, 28, 64),  # pilar kanan tengah
-        pygame.Rect(838, 460, 28, 64),   # pilar kiri bawah
-        pygame.Rect(1046, 460, 28, 64),  # pilar kanan bawah
-        # Opsional: altar/segel merah di tengah (hapus jika boss tidak perlu terblokir)
-        # pygame.Rect(897, 318, 120, 86),
+        pygame.Rect(838, 154, 28, 63),
+        pygame.Rect(1046, 154, 28, 63),
+        pygame.Rect(1150, 308, 28, 64),
+        pygame.Rect(838, 460, 28, 64),
+        pygame.Rect(1046, 460, 28, 64), 
+
     ]
 
-    # (x, y, rotasi) -> obinstan di dinding atas ruang batu
     TORCHES = [
         (83, 244, 0),
         (180, 244, 0),
@@ -315,7 +306,8 @@ class Datamap4(DataArea):
     ROOM_VIEWS = {
         1: pygame.Rect(20, 215, 240, 265),   # ruang batu
         2: pygame.Rect(200, 260, 520, 200),  # lorong
-        3: pygame.Rect(690, 60, 580, 580),   # arena boss
+        3: pygame.Rect(690, 60, 580, 580),
+        4: pygame.Rect(690, 60, 580, 580), #supaya tidak ada bug
     }
 
 
@@ -326,7 +318,6 @@ DAFTAR_MAP = {
     3: DataMap3,
     4: Datamap4,
 }
-TOMBOL_MAP = {K_F1: 1, K_F2: 2, K_F3: 3, K_F4: 4}
 
 
 # KELAS PETA DUNGEON
@@ -447,7 +438,6 @@ class Permainan:
         self.cache = {}
         self.map_aktif = 1
         self.ruangan = 1
-        # map pertama: kalau gagal dimuat, error ditangani handler di bawah
         self._muat_map(1)
 
     def _muat_map(self, nomor):
@@ -494,8 +484,6 @@ class Permainan:
                         self.running = False
                     if event.key in (K_1, K_2, K_3, K_4):
                         self.ruangan = event.key - K_0
-                    if event.key in TOMBOL_MAP:
-                        self.ganti_map(TOMBOL_MAP[event.key])
 
             self.dungeon.gambar(self.world)
 
@@ -515,7 +503,6 @@ class Permainan:
 
         pygame.quit()
         sys.exit()
-
 
 if __name__ == "__main__":
     import traceback
