@@ -13,7 +13,7 @@ else:
     screen = pygame.display.set_mode((1280, 720))
 S_WIDTH, S_HEIGHT = screen.get_size()
 
-pygame.display.set_caption("Batang kelapa88")
+pygame.display.set_caption("Coconutnut Adventure")
 
 clock = pygame.time.Clock()
 FPS = 30
@@ -438,6 +438,172 @@ class Kamera:
         r = pygame.Rect(round(x), round(y), max(1, round(w)), max(1, round(h)))
         return r.clip(self.map_rect)
 
+#KELAS Player
+class Karakter:
+
+    def __init__(self, kemampuan):
+
+       
+        self.nama = "Dimas Ukin"
+        self.health = 100
+        self.kecepatan = 5
+        self.kemampuan = kemampuan
+
+        
+        self.x = 150
+        self.y = 150
+
+        self.frame_width = 128
+        self.frame_height = 128
+
+        self.animasi={
+            'down': self.load_frames('Skeleton_Idle.png',0),
+            'left': self.load_frames('Skeleton_Idle.png',1),
+            'right': self.load_frames('Skeleton_Idle.png',2),
+            'up': self.load_frames('Skeleton_Idle.png',3),
+            'attack': self.load_frames('attack.gif', 0),
+            
+        }
+
+        self.status = 'down'
+        self.frame_index = 0
+        self.animation_speed = 120
+        self.last_update = pygame.time.get_ticks()
+
+        self.image = self.animasi[self.status][0]
+
+
+    # MEMBACA SPRITE SHEET
+   
+    def load_frames(self, filename,row):
+        path = os.path.join(BASE_DIR, filename)
+        sheet = pygame.image.load(path).convert_alpha()
+
+        frames = []
+
+        for x in range(4):
+
+            frame = sheet.subsurface((
+            x * self.frame_width,
+                row * self.frame_height,
+                self.frame_width,
+                self.frame_height
+            )).copy()
+
+            batas = frame.get_bounding_rect()
+            frame = frame.subsurface(batas).copy()
+
+            frame = pygame.transform.scale(
+                frame,
+                (frame.get_width() * 2, frame.get_height() * 2)
+            )
+
+            frames.append(frame)
+
+        return frames
+
+
+        # MEMPERBARUI ANIMASI
+    def update_animation(self):
+
+        current_time = pygame.time.get_ticks()
+
+        if current_time - self.last_update >= self.animation_speed:
+
+            self.last_update = current_time
+
+            self.frame_index += 1
+
+            # Jika animasi attack selesai
+            if self.attacking:
+
+                if self.frame_index >= len(self.animasi['attack']):
+                    self.attacking = False
+                    self.frame_index = 0
+                    self.status = 'down'
+
+                else:
+                    self.image = self.animasi['attack'][self.frame_index]
+
+            else:
+                if self.frame_index >= len(self.animasi[self.status]):
+                    self.frame_index = 0
+
+                self.image = self.animasi[self.status][self.frame_index]
+
+    # MENGGAMBAR KARAKTER
+    def draw(self, surface):
+        surface.blit(self.image, (self.x, self.y))  
+
+    # SERANGAN DASAR
+    def attack(self):
+        if self.attacking:
+            return
+
+        self.attacking = True
+        self.status = 'attack'
+        self.frame_index = 0
+
+        self.last_update = pygame.time.get_ticks()
+
+        self.image = self.animasi['attack'][0]
+
+        # Memeriksa jarak target
+
+        # Memberikan damage kepada target
+        pass
+
+    # SKILL KHUSUS
+    def energy_blast(self):
+
+        print(f"{self.nama} menggunakan Energy Blast!")
+
+    
+
+
+def mobilitas(karakter):
+
+    keys = pygame.key.get_pressed()
+    arah_baru = karakter.status
+    bergerak = False
+
+    # GERAK KE KIRI
+    if keys[K_a] or keys[K_LEFT]:
+        karakter.x -= karakter.kecepatan
+        arah_baru = 'left'
+        bergerak = True
+
+    # GERAK KE KANAN
+    if keys[K_d] or keys[K_RIGHT]:
+        karakter.x += karakter.kecepatan
+        arah_baru = 'right'
+        bergerak = True
+
+    # GERAK KE ATAS
+    if keys[K_w] or keys[K_UP]:
+        karakter.y -= karakter.kecepatan
+        arah_baru = 'up'
+        bergerak = True
+    if keys[K_s] or keys[K_DOWN]:
+        karakter.y += karakter.kecepatan
+        arah_baru = 'down'
+        bergerak = True
+
+    # GERAK KE BAWAH
+    if arah_baru != karakter.status:
+         karakter.frame_index = 0
+         karakter.last_update = pygame.time.get_ticks()
+         karakter.image = karakter.animasi[karakter.status][0]
+
+
+
+
+
+
+
+
+
+
 
 # KELAS PERMAINAN
 class Permainan:
@@ -516,7 +682,7 @@ class Permainan:
 
         pygame.quit()
         sys.exit()
-
+        print('dimasukin')
 
 if __name__ == "__main__":
     import traceback
