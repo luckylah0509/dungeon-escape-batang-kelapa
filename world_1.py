@@ -4,7 +4,7 @@ import pygame
 from pygame.locals import *
 
 pygame.init()
-
+clock = pygame.time.Clock()
 FULLSCREEN_MODE = False
 
 if FULLSCREEN_MODE:
@@ -41,7 +41,7 @@ class Karakter:
         self.y = 150
 
         # MEMUAT GAMBAR KARAKTER
-        image_path = os.path.join(BASE_DIR, "Hal Jordan 1.png")
+        image_path = os.path.join(BASE_DIR, "SLIMEYMEY1.png")
         self.image = pygame.image.load(image_path).convert_alpha()
 
         # MENGATUR UKURAN GAMBAR
@@ -299,9 +299,9 @@ class Kamera:
                     self.view[i] = v
 
     def ambil_rect(self):
-        x, y, w, h = self.view
-        r = pygame.Rect(round(x), round(y), max(1, round(w)), max(1, round(h)))
-        return r.clip(self.map_rect)
+            x, y, w, h = self.view
+            r = pygame.Rect(round(x), round(y), max(1, round(w)), max(1, round(h)))
+            return r.clip(self.map_rect)
 
 
 # KELAS PERMAINAN
@@ -386,3 +386,4 @@ if __name__ == "__main__":
             f.write(pesan)
         pygame.quit()
         input("Terjadi error (tersimpan di error.txt). Tekan Enter untuk menutup...")
+    clock.tick(24)
