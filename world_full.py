@@ -605,6 +605,7 @@ def mobilitas(karakter):
 
 
 
+
 # KELAS PERMAINAN
 class Permainan:
 
