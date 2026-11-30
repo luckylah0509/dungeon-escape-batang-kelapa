@@ -258,7 +258,7 @@ class DataMap3(DataArea):
     }
 
 
-# MAP 4: ruangan bos (satu pintu masuk, arena lebih luas)
+# MAP 4: ruangan bos
 class Datamap4(DataArea):
     NAMA = "Final bos"
     FILE_MAP = "ruangan_bos.png"
@@ -301,9 +301,9 @@ class Datamap4(DataArea):
     TORCH_FRAME_MS = 120
 
     ROOM_VIEWS = {
-        1: pygame.Rect(20, 215, 240, 265),   # ruang batu
-        2: pygame.Rect(200, 260, 520, 200),  # lorong
-        3: pygame.Rect(690, 60, 580, 580),   # arena boss
+        1: pygame.Rect(20, 230, 240, 265),
+        2: pygame.Rect(200, 260, 520, 200),
+        3: pygame.Rect(690, 60, 580, 580),
         4: pygame.Rect(690, 60, 580, 580),   # sama dengan 3, supaya tombol 4 tidak error
     }
 
@@ -327,7 +327,6 @@ class PetaDungeon:
             os.path.join(MAP_DIR, data.FILE_MAP)).convert()
         self.width, self.height = self.image.get_size()
 
-        # Muat frame animasi obor dari sprite sheet
         self.torch_frame = []
         fw, fh = data.TORCH_FRAME_W, data.TORCH_FRAME_H
         cx, cy, cw, ch = data.TORCH_CROP or (0, 0, fw, fh)
@@ -354,8 +353,7 @@ class PetaDungeon:
         if self.torch_frame:
             self._hapus_obor_statis()
 
-    @staticmethod
-    def _buat_glow(radius):
+    def _buat_glow(self, radius):
         surf = pygame.Surface((radius * 2, radius * 2))
         for r in range(radius, 0, -2):
             k = (1 - r / radius) ** 2
@@ -364,7 +362,6 @@ class PetaDungeon:
         return surf
 
     def _hapus_obor_statis(self):
-        # Tutup obor gambar asli dengan potongan tembok di sebelahnya
         d = self.data
         for x, y, dx in d.TORCHES:
             area = pygame.Rect(x - d.TORCH_CLEAR_OX, y - d.TORCH_CLEAR_OY,
@@ -460,11 +457,23 @@ class Permainan:
     def __init__(self):
         self.running = True
         self.font = pygame.font.Font(None, 28)
+        self.font_tombol = pygame.font.Font(None, 26)
 
-        self.data = DAFTAR_MAP[MAP_AWAL]
-        self.dungeon = PetaDungeon(self.data)
+        self.cache_dungeon = {}
+
+        self.muat_map(MAP_AWAL)
+
+    def muat_map(self, nomor):
+        if nomor not in DAFTAR_MAP:
+            return
+        self.nomor_map = nomor
+        self.data = DAFTAR_MAP[nomor]
+
+        if nomor not in self.cache_dungeon:
+            self.cache_dungeon[nomor] = PetaDungeon(self.data)
+        self.dungeon = self.cache_dungeon[nomor]
+
         self.world = pygame.Surface((self.dungeon.width, self.dungeon.height))
-
         self.ruangan = 1
         self.camera = Kamera(self.dungeon.width, self.dungeon.height,
                              self.data.ROOM_VIEWS, self.ruangan)
@@ -482,15 +491,26 @@ class Permainan:
             for event in pygame.event.get():
                 if event.type == QUIT:
                     self.running = False
+
                 if event.type == KEYDOWN:
                     if event.key == K_ESCAPE:
                         self.running = False
+
+                    # F1-F4 untuk berpindah antar-map
+                    tombol_map = {
+                        K_F1: 1,
+                        K_F2: 2,
+                        K_F3: 3,
+                        K_F4: 4
+                    }
+                    if event.key in tombol_map:
+                        self.muat_map(tombol_map[event.key])
+
+                    # Tombol 1-4 tetap digunakan untuk berpindah ruangan
                     if event.key in (K_1, K_2, K_3, K_4):
                         nomor = event.key - K_0
                         if nomor in self.data.ROOM_VIEWS:
                             self.ruangan = nomor
-
-            # gambar peta + obor animasi setiap frame
             self.dungeon.gambar(self.world)
 
             self.camera.perbarui(self.ruangan)
@@ -509,7 +529,6 @@ class Permainan:
 
         pygame.quit()
         sys.exit()
-
 
 if __name__ == "__main__":
     try:
