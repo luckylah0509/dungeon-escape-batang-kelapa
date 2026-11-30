@@ -1,5 +1,6 @@
 import os
 import sys
+import math
 import pygame
 from pygame.locals import *
 
@@ -12,7 +13,10 @@ pygame.display.set_caption("Batang kelapa88")
 clock = pygame.time.Clock()
 FPS = 30
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Folder aset (relatif, tanpa BASE_DIR)
+ASSET_DIR = "assets"
+MAP_DIR = os.path.join(ASSET_DIR, "maps")
+TORCH_DIR = os.path.join(ASSET_DIR, "torch")
 
 
 # DATA AREA MAP
@@ -319,8 +323,8 @@ class PetaDungeon:
 
     def __init__(self, data):
         self.data = data
-        path = os.path.join(BASE_DIR, data.FILE_MAP)
-        self.image = pygame.image.load(path).convert()
+        self.image = pygame.image.load(
+            os.path.join(MAP_DIR, data.FILE_MAP)).convert()
         self.width, self.height = self.image.get_size()
 
         # Muat frame animasi obor dari sprite sheet
@@ -329,7 +333,7 @@ class PetaDungeon:
         cx, cy, cw, ch = data.TORCH_CROP or (0, 0, fw, fh)
         try:
             sheet = pygame.image.load(
-                os.path.join(BASE_DIR, data.TORCH_FILE)).convert_alpha()
+                os.path.join(TORCH_DIR, data.TORCH_FILE)).convert_alpha()
             for i in range(sheet.get_width() // fw):
                 frame = sheet.subsurface((i * fw, 0, fw, fh)).copy()
                 frame = frame.subsurface((cx, cy, cw, ch)).copy()
@@ -341,8 +345,23 @@ class PetaDungeon:
         except (pygame.error, FileNotFoundError):
             print(data.TORCH_FILE, "tidak ditemukan, obor tidak dianimasikan")
 
+        if 0 < len(self.torch_frame) < 2:
+            print(data.TORCH_FILE, "hanya berisi 1 frame, cek TORCH_FRAME_W")
+
+        # Cahaya api dengan beberapa ukuran, dipilih bergantian agar berkedip
+        self.glows = [self._buat_glow(r) for r in (26, 30, 34, 38, 34, 30)]
+
         if self.torch_frame:
             self._hapus_obor_statis()
+
+    @staticmethod
+    def _buat_glow(radius):
+        surf = pygame.Surface((radius * 2, radius * 2))
+        for r in range(radius, 0, -2):
+            k = (1 - r / radius) ** 2
+            warna = (int(130 * k), int(65 * k), int(10 * k))
+            pygame.draw.circle(surf, warna, (radius, radius), r)
+        return surf
 
     def _hapus_obor_statis(self):
         # Tutup obor gambar asli dengan potongan tembok di sebelahnya
@@ -357,10 +376,20 @@ class PetaDungeon:
         if not self.torch_frame:
             return
         d = self.data
-        tick = pygame.time.get_ticks() // d.TORCH_FRAME_MS
+        ms = pygame.time.get_ticks()
+        tick = ms // d.TORCH_FRAME_MS
         for i, (x, y, dx) in enumerate(d.TORCHES):
             frame = self.torch_frame[(tick + i * 3) % len(self.torch_frame)]
-            surface.blit(frame, (x - d.TORCH_DRAW_OX, y - d.TORCH_DRAW_OY))
+            pos = (x - d.TORCH_DRAW_OX, y - d.TORCH_DRAW_OY)
+            surface.blit(frame, pos)
+
+            # Cahaya berkedip di sekitar api (tiap obor fasenya beda)
+            kedip = (math.sin(ms / 80 + i * 1.7) + math.sin(ms / 130 + i)) / 4 + 0.5
+            glow = self.glows[int(kedip * (len(self.glows) - 1))]
+            cx = pos[0] + frame.get_width() // 2
+            cy = pos[1] + frame.get_height() // 3
+            surface.blit(glow, glow.get_rect(center=(cx, cy)),
+                         special_flags=BLEND_RGB_ADD)
 
     def gambar(self, surface):
         surface.blit(self.image, (0, 0))
