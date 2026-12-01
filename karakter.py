@@ -18,7 +18,7 @@ LAMA_KEBAL = 0.5
 
 def muat_gambar_pemain():
     """Baca assets/player/hal_jordan.png. Kalau tidak ada, pemain digambar kotak."""
-    jalur = os.path.join(FOLDER, "assets", "player", "hal_jordan.png")
+    jalur = os.path.join(FOLDER, "assets", "player", "Hal Jordan 1.png")
     if not os.path.exists(jalur):
         return None
     gambar = pygame.image.load(jalur).convert_alpha()
